@@ -25,11 +25,11 @@ test: debug
 
 install: raiscode
 	install -Dm755 raiscode $(DESTDIR)$(PREFIX)/bin/raiscode
-	ln -sf raiscode $(DESTDIR)$(PREFIX)/bin/hc
+	ln -sf raiscode $(DESTDIR)$(PREFIX)/bin/rc
 	install -Dm644 raiscode.desktop $(DESTDIR)$(PREFIX)/share/applications/raiscode.desktop
 
 uninstall:
-	rm -f $(DESTDIR)$(PREFIX)/bin/raiscode $(DESTDIR)$(PREFIX)/bin/hc $(DESTDIR)$(PREFIX)/share/applications/raiscode.desktop
+	rm -f $(DESTDIR)$(PREFIX)/bin/raiscode $(DESTDIR)$(PREFIX)/bin/rc $(DESTDIR)$(PREFIX)/share/applications/raiscode.desktop
 
 clean:
 	rm -rf build raiscode

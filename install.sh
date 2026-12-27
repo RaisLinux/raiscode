@@ -38,8 +38,8 @@ fi
 say "Building"
 make -s -j"$(nproc 2>/dev/null || echo 2)"
 make -s install
-say "Installed: hc"
+say "Installed: rc"
 case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "Add this to ~/.profile:  export PATH=\"\$HOME/.local/bin:\$PATH\"" ;; esac
 if [ -n "${WAYLAND_DISPLAY:-}" ]; then have wl-copy || echo "For copy and paste between apps, install: wl-clipboard"
 elif [ -n "${DISPLAY:-}" ]; then have xclip || have xsel || echo "For copy and paste between apps, install: xclip"; fi
-say "Start with: hc    Help: Alt+H"
+say "Start with: rc    Help: Alt+H"

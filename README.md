@@ -22,11 +22,11 @@ It asks before installing anything. `./uninstall.sh` removes it with its setting
 ## Use
 
 ```bash
-hc                  # explore this folder
-hc file.py          # open a file
-hc *                # open every file here
-hc file.py:20       # open at line 20
-git diff | hc -     # read from a pipe
+rc                  # explore this folder
+rc file.py          # open a file
+rc *                # open every file here
+rc file.py:20       # open at line 20
+git diff | rc -     # read from a pipe
 ```
 
 ## First keys

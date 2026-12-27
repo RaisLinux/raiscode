@@ -213,7 +213,7 @@ def starts_in_explorer(c):
     c.w('a.txt', 'AAA\n'); c.w('b.txt', 'b\n'); c.w('d/deep.txt', 'x\n')
     t = c.run(); assert 'Ctrl+N new' in t.text() and 'd/' in t.text() and 'b.txt' in t.text(), t.text(); t.type('a.t'); t.send('ret'); assert 'AAA' in t.text() and 'Ctrl+N new' not in t.text(), t.text()
     t = c.run('d'); assert 'Ctrl+N new' in t.text() and 'deep.txt' in t.text() and 'b.txt' not in t.text(), t.text()
-    t = c.run('a.txt', 'b.txt', 'd'); assert 'Ctrl+N new' not in t.text() and 'a.txt' in t.row(0) and 'b.txt' in t.row(0), t.text()    # hc *
+    t = c.run('a.txt', 'b.txt', 'd'); assert 'Ctrl+N new' not in t.text() and 'a.txt' in t.row(0) and 'b.txt' in t.row(0), t.text()    # rc *
 @test
 def tabs(c):
     c.w('a.txt', 'a\n'); c.w('b.txt', 'b\n'); t = c.run('a.txt', 'b.txt'); assert 'a.txt' in t.row(0) and 'b.txt' in t.row(0); t.send('C-right'); t.type('X'); assert '●' in t.row(0); t.send('C-s', 'C-w'); assert c.r('b.txt') == 'Xb\n' and 'b.txt' not in t.text().replace('Saved b.txt', ''), t.text(); t.send('C-S-t'); assert 'b.txt' in t.text()

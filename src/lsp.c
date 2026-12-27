@@ -408,7 +408,7 @@ static void died(Srv *s) {
     if (!early) { msg(2, "%s stopped (:lsp-restart brings it back)", s->name); return; }
     s->failed = true; bool other = false;           // never got going: try the next server on the list
     for (int i = 0; i < ed.bufs.n; i++) if (ed.bufs.v[i]->srv == s) { ed.bufs.v[i]->srv = NULL; lsp_attach(ed.bufs.v[i]); if (ed.bufs.v[i]->srv) other = true; }
-    if (!other) msg(2, "%s didn't start (hc --health)", s->name);
+    if (!other) msg(2, "%s didn't start (rc --health)", s->name);
 }
 int lsp_poll(void *v, int max) { struct pollfd *f = v; int k = 0; for (int i = 0; i < srvs.n && k + 2 <= max; i++) { Srv *s = srvs.v[i]; if (s->state == 2) continue; f[k++] = (struct pollfd){s->out, POLLIN, 0}; if (s->wo < s->wb.n) f[k++] = (struct pollfd){s->in, POLLOUT, 0}; } return k; }
 void lsp_ready(int fd, int ev) {

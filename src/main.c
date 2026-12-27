@@ -67,7 +67,7 @@ static void events(bool flush) {
 }
 static void usage(void) {
     puts("raiscode " HC_VERSION " - fast modal code editor\n\n"
-         "  hc                    explore this folder\n  hc FILE...            open files (FILE:LINE:COL works)\n  hc *                  open every file here\n  hc +LINE FILE         open at a line\n  hc FOLDER             explore a folder\n  command | hc -        read from a pipe\n\n"
+         "  rc                    explore this folder\n  rc FILE...            open files (FILE:LINE:COL works)\n  rc *                  open every file here\n  rc +LINE FILE         open at a line\n  rc FOLDER             explore a folder\n  command | rc -        read from a pipe\n\n"
          "  --health              check language servers, formatters and clipboard\n  --version, --help\n\nPress F1 inside for the keys.");
 }
 int main(int argc, char **argv) {

@@ -49,7 +49,7 @@ Want more than keys? [LUA.md](LUA.md).
 ## 4. Language servers
 
 They give suggestions, errors and rename. The editor finds them by itself. You only install them.
-`hc --health` prints the right command for your distro. On Arch it's this:
+`rc --health` prints the right command for your distro. On Arch it's this:
 
 | Language | Install |
 |---|---|
@@ -104,13 +104,13 @@ green added, blue changed, red deleted. Alt+J / K goes to the next / previous ch
 | Problem | Fix |
 |---|---|
 | A key does nothing | Your terminal ate it. Use the Alt key or the Space menu: [KEYBINDINGS.md](KEYBINDINGS.md) |
-| No suggestions | `hc --health` |
+| No suggestions | `rc --health` |
 | Can't type | You are in Normal mode. Press Esc. Happens to everyone |
 | Paste is empty | Install wl-clipboard (Wayland) or xclip (X11) |
 | Colours look rough | Your terminal shows 16 or 256 colours. If it can do better: `export COLORTERM=truecolor` |
 | Wrong language | `:language python` |
 
-As your git editor: `git config --global core.editor hc`. Type `:cquit` to cancel a commit.
+As your git editor: `git config --global core.editor rc`. Type `:cquit` to cancel a commit.
 
 ## 8. The code
 
