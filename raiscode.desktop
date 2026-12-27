@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
-Name=hyprcode
+Name=raiscode
 Comment=Small, fast code editor
-Exec=hyprcode %F
+Exec=raiscode %F
 Terminal=true
 Icon=accessories-text-editor
 Categories=Development;TextEditor;

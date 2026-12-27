@@ -17,7 +17,7 @@ void msg(int k, const char *f, ...) { va_list a; va_start(a, f); vsnprintf(ed.ms
 void wake(void) { char c = 1; ssize_t r = write(wp[1], &c, 1); (void)r; }
 void beat(int64_t t) { due = MIN(due, t); }
 static void on_sig(int s) { if (s == SIGWINCH) winch = 1; else term = s; int e = errno; wake(); errno = e; }
-static void on_crash(int s) { signal(s, SIG_DFL); recover_dump(); term_fini(); static const char m[] = "hyprcode crashed. Unsaved changes were kept: open the file again to get them back.\n"; ssize_t r = write(2, m, sizeof m - 1); (void)r; raise(s); }
+static void on_crash(int s) { signal(s, SIG_DFL); recover_dump(); term_fini(); static const char m[] = "raiscode crashed. Unsaved changes were kept: open the file again to get them back.\n"; ssize_t r = write(2, m, sizeof m - 1); (void)r; raise(s); }
 
 // ── file watching ──
 typedef struct { int wd; char *dir; } Wd;
@@ -66,7 +66,7 @@ static void events(bool flush) {
     }
 }
 static void usage(void) {
-    puts("hyprcode " HC_VERSION " - fast modal code editor\n\n"
+    puts("raiscode " HC_VERSION " - fast modal code editor\n\n"
          "  hc                    explore this folder\n  hc FILE...            open files (FILE:LINE:COL works)\n  hc *                  open every file here\n  hc +LINE FILE         open at a line\n  hc FOLDER             explore a folder\n  command | hc -        read from a pipe\n\n"
          "  --health              check language servers, formatters and clipboard\n  --version, --help\n\nPress F1 inside for the keys.");
 }
@@ -81,11 +81,11 @@ int main(int argc, char **argv) {
         char *a = argv[i];
         if (opts && !strcmp(a, "--")) opts = false;
         else if (opts && (!strcmp(a, "--help") || !strcmp(a, "-h"))) { usage(); return 0; }
-        else if (opts && (!strcmp(a, "--version") || !strcmp(a, "-V"))) { puts("hyprcode " HC_VERSION); return 0; }
+        else if (opts && (!strcmp(a, "--version") || !strcmp(a, "-V"))) { puts("raiscode " HC_VERSION); return 0; }
         else if (opts && !strcmp(a, "--health")) { config_load(); lsp_health(); return 0; }
         else if (opts && !strcmp(a, "-")) pipein = true;
         else if (opts && a[0] == '+' && isdigit((unsigned char)a[1])) line = atoi(a + 1) - 1;
-        else if (opts && a[0] == '-' && a[1]) { fprintf(stderr, "hyprcode: unknown option %s (try --help)\n", a); return 2; }
+        else if (opts && a[0] == '-' && a[1]) { fprintf(stderr, "raiscode: unknown option %s (try --help)\n", a); return 2; }
         else vpush(args, a);
     }
     Str piped = {0};

@@ -51,7 +51,7 @@ static int near16(uint32_t c, bool bg) {
 void term_init(bool use_tty) {
     detect();
     tty = use_tty ? open("/dev/tty", O_RDWR | O_CLOEXEC) : STDIN_FILENO;
-    if (tty < 0 || tcgetattr(tty, &orig)) { fputs("hyprcode: needs a terminal\n", stderr); exit(1); }
+    if (tty < 0 || tcgetattr(tty, &orig)) { fputs("raiscode: needs a terminal\n", stderr); exit(1); }
     term_start();
 }
 void term_start(void) {

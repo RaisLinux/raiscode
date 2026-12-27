@@ -2,7 +2,7 @@
 #include "hc.h"
 #include <wchar.h>
 
-static void oom(void) { fputs("hyprcode: out of memory\n", stderr); recover_dump(); term_fini(); _exit(1); }
+static void oom(void) { fputs("raiscode: out of memory\n", stderr); recover_dump(); term_fini(); _exit(1); }
 void *xmalloc(size_t n) { void *p = malloc(n ? n : 1); if (!p) oom(); return p; }
 void *xcalloc(size_t n, size_t s) { void *p = calloc(n ? n : 1, s ? s : 1); if (!p) oom(); return p; }
 void *xrealloc(void *q, size_t n) { void *p = realloc(q, n ? n : 1); if (!p) oom(); return p; }
@@ -187,7 +187,7 @@ char *find_exe(const char *name, const char *root) {
 }
 static char *xdg(const char *var, const char *def) {
     const char *x = getenv(var), *h = getenv("HOME");
-    return x && *x ? xfmt("%s/hyprcode", x) : xfmt("%s/%s/hyprcode", h ? h : "/tmp", def);
+    return x && *x ? xfmt("%s/raiscode", x) : xfmt("%s/%s/raiscode", h ? h : "/tmp", def);
 }
 char *config_dir(void) { return xdg("XDG_CONFIG_HOME", ".config"); }
 char *state_dir(void) { return xdg("XDG_STATE_HOME", ".local/state"); }

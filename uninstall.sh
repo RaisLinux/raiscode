@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Removes hyprcode and everything it saved: settings, history, backups of unsaved files.
+# Removes raiscode and everything it saved: settings, history, backups of unsaved files.
 # Shows the list and asks first.
 #   -y            don't ask
 set -eu
@@ -16,11 +16,11 @@ done
 say() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-if have pgrep && pgrep -u "$(id -u)" -x 'hc|hyprcode' >/dev/null; then echo "hyprcode is running. Save your files and close it first."; exit 1; fi
+if have pgrep && pgrep -u "$(id -u)" -x 'hc|raiscode' >/dev/null; then echo "raiscode is running. Save your files and close it first."; exit 1; fi
 P=${PREFIX:-$HOME/.local} FOUND=()
-for f in "$P/bin/hyprcode" "$P/bin/hc" "$P/share/applications/hyprcode.desktop" \
-         "${XDG_CONFIG_HOME:-$HOME/.config}/hyprcode" "${XDG_STATE_HOME:-$HOME/.local/state}/hyprcode" "$PWD/build" "$PWD/hyprcode"; do
-  [ "$f" = "$P/bin/hc" ] && [ "$(readlink "$f")" != hyprcode ] && continue      # somebody else's hc
+for f in "$P/bin/raiscode" "$P/bin/hc" "$P/share/applications/raiscode.desktop" \
+         "${XDG_CONFIG_HOME:-$HOME/.config}/raiscode" "${XDG_STATE_HOME:-$HOME/.local/state}/raiscode" "$PWD/build" "$PWD/raiscode"; do
+  [ "$f" = "$P/bin/hc" ] && [ "$(readlink "$f")" != raiscode ] && continue      # somebody else's hc
   if [ -e "$f" ] || [ -L "$f" ]; then FOUND+=("$f"); fi
 done
 if [ ${#FOUND[@]} = 0 ]; then say "Nothing to remove"; exit 0; fi
@@ -29,4 +29,4 @@ printf '  %s\n' "${FOUND[@]}"
 if [ $YES = 0 ]; then printf 'Delete? [y/N] '; read -r r || r=n; case $r in y|Y|yes) ;; *) echo "Nothing was removed."; exit 1 ;; esac; fi
 rm -rf -- "${FOUND[@]}"
 say "Removed. This folder is all that's left: $PWD"
-case "$(git config --global core.editor 2>/dev/null || true)" in hc|hyprcode) echo "Git still uses it as the editor. To undo:  git config --global --unset core.editor" ;; esac
+case "$(git config --global core.editor 2>/dev/null || true)" in hc|raiscode) echo "Git still uses it as the editor. To undo:  git config --global --unset core.editor" ;; esac

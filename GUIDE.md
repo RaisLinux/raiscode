@@ -17,8 +17,8 @@ Try one without saving it: `:set soft-wrap false`.
 
 ## 2. Theme
 
-`theme = "auto"` follows hyprminimal. Change the desktop theme and the editor changes too.
-No hyprminimal? You get charcoal. It's dark. You'll live.
+`theme = "auto"` follows raisdesk. Change the desktop theme and the editor changes too.
+No raisdesk? You get charcoal. It's dark. You'll live.
 
 Pick another: Esc, Space, t. Move to preview, Enter to keep.
 
@@ -78,7 +78,7 @@ Loose matching starts only when nothing matches exactly.
 
 Hidden folders (`node_modules`, `.git`, `dist`…) come from the first file found:
 
-1. `~/.config/hyprcode/ignore`
+1. `~/.config/raiscode/ignore`
 2. `~/.config/helix/ignore`
 3. a built-in list
 

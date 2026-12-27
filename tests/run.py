@@ -4,7 +4,7 @@ import os, random, shutil, signal, subprocess, sys, tempfile, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from vt import Term
 
-BIN = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'hyprcode')
+BIN = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else 'raiscode')
 TESTS = []
 def test(f): TESTS.append(f); return f
 
@@ -13,14 +13,14 @@ class Ctx:
         self.d = os.path.realpath(tempfile.mkdtemp(prefix='hc-')); self.p = os.path.join(self.d, 'p'); os.mkdir(self.p); self.t = []
         self.env = {k: v for k, v in os.environ.items() if k not in ('WAYLAND_DISPLAY', 'DISPLAY')}
         self.env.update(HOME=self.d, XDG_CONFIG_HOME=self.d + '/c', XDG_STATE_HOME=self.d + '/s', XDG_DATA_HOME=self.d + '/data', TERM='xterm-256color', COLORTERM='truecolor', LANG='C.UTF-8',
-                        HYPRCODE_COLORS=self.d + '/colors', ASAN_OPTIONS='detect_leaks=0:log_path=' + self.d + '/asan', UBSAN_OPTIONS='print_stacktrace=1:log_path=' + self.d + '/asan')
+                        RAISCODE_COLORS=self.d + '/colors', ASAN_OPTIONS='detect_leaks=0:log_path=' + self.d + '/asan', UBSAN_OPTIONS='print_stacktrace=1:log_path=' + self.d + '/asan')
         self.cfg('')
     def w(self, n, s):
         f = os.path.join(self.p, n); os.makedirs(os.path.dirname(f), exist_ok=True)
         open(f, 'wb').write(s if isinstance(s, bytes) else s.encode()); return f
     def r(self, n): return open(os.path.join(self.p, n), 'rb').read().decode('utf8', 'surrogateescape')
     def cfg(self, s, insert=True):                 # most tests type straight away, so they start in Insert mode
-        os.makedirs(self.d + '/c/hyprcode', exist_ok=True); open(self.d + '/c/hyprcode/config.toml', 'w').write(('[editor]\nstart-in-insert = true\n' if insert else '') + s)
+        os.makedirs(self.d + '/c/raiscode', exist_ok=True); open(self.d + '/c/raiscode/config.toml', 'w').write(('[editor]\nstart-in-insert = true\n' if insert else '') + s)
     def run(self, *a, **k): t = Term([BIN, *a], self.p, self.env, **k); self.t.append(t); t.pump(0.15); return t
     def edit(self, text, keys, name='a.txt', want=None):
         """open a file, press keys, save, compare"""
@@ -113,7 +113,7 @@ def run_and_terminal(c):
     c.env['SHELL'] = '/bin/sh'; c.w("it's.py", ''); t = c.run("it's.py"); t.type('open("out","w").write("ran")'); t.send('f5'); assert 'python' in t.text(); t.send('ret'); t.pump(0.6); assert c.r('out') == 'ran'; t.type('\n'); t.pump(0.2); t.type('#'); assert '#' in t.text()
     t.send('esc'); t.type(' \r'); t.pump(0.3); t.type('echo hey > two; exit\n'); t.pump(0.4); assert c.r('two') == 'hey\n' and 'NORMAL' in t.text(), t.text()
 
-def lua(c, s): os.makedirs(c.d + '/c/hyprcode', exist_ok=True); open(c.d + '/c/hyprcode/init.lua', 'w').write(s)
+def lua(c, s): os.makedirs(c.d + '/c/raiscode', exist_ok=True); open(c.d + '/c/raiscode/init.lua', 'w').write(s)
 @test
 def lua_everything(c):
     lua(c, """
@@ -264,7 +264,7 @@ def config_and_theme(c):
     c.cfg('[editor]\ntheme = "onedark"\nrelative-numbers = false\n[keys.insert]\n"C-j" = ["end", "newline"]\n'); t = c.edit('ab\n', ['C-j', '=x'], want='ab\nx\n'); assert t.g[5][30][2] == (0x28, 0x2c, 0x34), t.g[5][30]
     c.cfg('theme = "nord"\n'); t.pump(0.2); assert t.g[5][30][2] == (0x2e, 0x34, 0x40), t.g[5][30]
 @test
-def follows_hyprminimal(c):
+def follows_raisdesk(c):
     def colors(bg): open(c.d + '/colors', 'w').write('background %s\nforeground #d4d4d4\ncursor #a3a3a3\n' % bg + ''.join('color%d #808080\n' % i for i in range(1, 7)))
     colors('#101112'); c.w('a.txt', 'x\n'); t = c.run('a.txt'); assert t.g[5][30][2] == (16, 17, 18); colors('#203040'); t.pump(0.2); assert t.g[5][30][2] == (32, 48, 64)
 @test
@@ -281,7 +281,7 @@ def color_codes(c):
     c.w('b.html', '<a href="#fade" style="color:#0f0">x</a>\n<style>\nb { color: #f00 }\n</style>\n'); t = c.run('b.html'); assert at('#0f0')[1] == (0, 255, 0) and at('#f00')[1] == (255, 0, 0) and at('#fade')[1] != (0xff, 0xaa, 0xdd)
     c.cfg('color-codes = false\n'); t = c.run('a.scss'); assert at('#fff')[1] == bg
 @test
-def theme_picker_saves(c): c.w('a.txt', 'x\n'); t = c.run('a.txt'); t.send('esc'); t.type(' t'); t.type('grub'); t.send('ret'); assert 'theme = "gruvbox"' in open(c.d + '/c/hyprcode/config.toml').read()
+def theme_picker_saves(c): c.w('a.txt', 'x\n'); t = c.run('a.txt'); t.send('esc'); t.type(' t'); t.type('grub'); t.send('ret'); assert 'theme = "gruvbox"' in open(c.d + '/c/raiscode/config.toml').read()
 @test
 def git_marks(c):
     g = lambda *a: subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=c.p, check=True, capture_output=True, env=c.env); g('init', '-b', 'trunk'); c.w('a.txt', 'a\nb\nc\nd\n'); g('add', '.'); g('commit', '-m', 'x')

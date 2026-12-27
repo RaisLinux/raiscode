@@ -308,7 +308,7 @@ void picker_open(PkKind k, const char *t, const char *r) {
             PkItem it = {.text = xfmt("%-19s  %s", C->name, C->desc), .path = xstrdup(C->name), .note = xstrdup(key), .line = -1}; vpush(items, it);
         }
         filter();
-    } else if (k == PK_THEMES) { themewas = xstrdup(th.name); const char *n; int at = 0; for (int i = 0; (n = theme_name_at(i)); i++) { if (!strcmp(n, th.name)) at = i; PkItem it = {.text = xstrdup(n), .note = i ? NULL : xstrdup("follows hyprminimal"), .line = -1}; vpush(items, it); } filter(); sel = at; preview_theme(); }
+    } else if (k == PK_THEMES) { themewas = xstrdup(th.name); const char *n; int at = 0; for (int i = 0; (n = theme_name_at(i)); i++) { if (!strcmp(n, th.name)) at = i; PkItem it = {.text = xstrdup(n), .note = i ? NULL : xstrdup("follows raisdesk"), .line = -1}; vpush(items, it); } filter(); sel = at; preview_theme(); }
 }
 void picker_preset(const char *z) { line_set(&q, z); if (kind == PK_GREP) grep_go(); else filter(); }
 void picker_grep_regex(const char *re, const char *t, bool jump) { picker_open(PK_GREP, t, ed.gitroot ? ed.gitroot : ed.cwd); isre = true; single = true; line_set(&q, re); grep_go(); if (!jump) single = false; line_set(&q, ""); }

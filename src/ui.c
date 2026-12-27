@@ -422,7 +422,7 @@ static void help_draw(void) {
         "#nano", "Ctrl+K|cut line, again for more", "Ctrl+U|paste", "Alt+G|go to line", "Alt+X|key bar", "F5|run", "Esc Space Enter|terminal", "#Code", "Ctrl+Space|suggestions", "Alt+D|documentation", "F12|definition", "Shift+F12|usages", "F2|rename", "Alt+A|quick fix", "F8|next problem", "Ctrl+T|symbols",
         "#Modes", "Esc|Normal mode and back", "Esc Space|menu", ":|command line (Normal)", "Ctrl+\\|split, F6 next split"};
     int n = LEN(H), cw = 42, cols = MIN(3, MAX(1, (COLS - 4) / cw)), w = cols * cw + 2, h = MIN(ROWS - 1, (n + cols - 1) / cols + 4), y = (ROWS - h) / 2, x = MAX(0, (COLS - w) / 2);
-    frame(y, x, h, MIN(w, COLS), (Style){th.border, th.panel, 0, 0}, (Style){th.fg, th.panel, 0, 0}, "hyprcode " HC_VERSION "  any key closes");
+    frame(y, x, h, MIN(w, COLS), (Style){th.border, th.panel, 0, 0}, (Style){th.fg, th.panel, 0, 0}, "raiscode " HC_VERSION "  any key closes");
     int per = h - 2, r = 0, c = 0;
     for (int i = 0; i < n; i++) {
         if (r >= per || (*H[i] == '#' && r >= per - 2)) { r = 0; if (++c >= cols) break; }

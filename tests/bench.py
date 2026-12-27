@@ -26,7 +26,7 @@ def once(ed, f, mark, full):
         drain(fd, 1.0); mem = lambda: int(re.search(r'^Pss:\s+(\d+)', rd(pid, 'smaps_rollup'), re.M).group(1)) / 1024
         r['memory MB'] = mem(); c = cpu(pid); w = int(re.search(r'^voluntary_ctxt_switches:\s+(\d+)', rd(pid, 'status'), re.M).group(1)); time.sleep(5)
         r['idle CPU ms/5s'] = cpu(pid) - c; r['idle wakeups/5s'] = int(re.search(r'^voluntary_ctxt_switches:\s+(\d+)', rd(pid, 'status'), re.M).group(1)) - w
-        if 'hyprcode' not in ed: os.write(fd, b'i'); drain(fd, .2)
+        if 'raiscode' not in ed: os.write(fd, b'i'); drain(fd, .2)
         lat = []; n = 0
         for i in range(150):
             t = time.perf_counter(); os.write(fd, b'xy z'[i % 4:i % 4 + 1]); select.select([fd], [], [], 5); lat.append((time.perf_counter() - t) * 1e6); n += len(drain(fd, .012))

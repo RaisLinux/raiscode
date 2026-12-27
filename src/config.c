@@ -98,10 +98,10 @@ static void build(const Pal *p) {
     th.tok[T_COMMENT].at = AT_ITALIC; th.tok[T_HEAD].at = AT_BOLD; th.tok[T_BOLD].at = AT_BOLD; th.tok[T_ITALIC].at = AT_ITALIC; th.tok[T_LINK].at = AT_UNDER;
 }
 char *theme_follow_file(void) {
-    const char *h = getenv("HOME"), *o = getenv("HYPRCODE_COLORS");
-    return o && *o ? xstrdup(o) : xfmt("%s/.local/share/hyprminimal/.generated/kitty-colors.conf", h ? h : "");
+    const char *h = getenv("HOME"), *o = getenv("RAISCODE_COLORS");
+    return o && *o ? xstrdup(o) : xfmt("%s/.local/share/raisdesk/.generated/kitty-colors.conf", h ? h : "");
 }
-static bool from_desktop(Pal *p) {                  // the colours hyprminimal wrote for its current theme
+static bool from_desktop(Pal *p) {                  // the colours raisdesk wrote for its current theme
     char *f = theme_follow_file();
     Str s = {0};
     bool ok = read_file(f, &s);
@@ -310,10 +310,10 @@ void config_write_default(const char *path) {
     mkdirs(path);
     FILE *f = fopen(path, "wx");
     if (!f) return;
-    fputs("# hyprcode settings. Saved changes apply right away. Every line is optional: these are the defaults.\n"
+    fputs("# raiscode settings. Saved changes apply right away. Every line is optional: these are the defaults.\n"
           "# Keys, commands and languages: see the README, or press F1 in the editor.\n\n"
           "[editor]\n"
-          "# auto = follow the hyprminimal theme. Or: charcoal hygge spruce fjord tokyo onedark catppuccin gruvbox nord rosepine black light\n"
+          "# auto = follow the raisdesk theme. Or: charcoal hygge spruce fjord tokyo onedark catppuccin gruvbox nord rosepine black light\n"
           "theme = \"auto\"\n", f);
     for (int i = 0; i < LEN(SET); i++) {
         char b[64];

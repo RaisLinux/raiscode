@@ -19,8 +19,8 @@ static void flushw(Srv *s) {
     while (s->wo < s->wb.n) { ssize_t r = write(s->in, s->wb.p + s->wo, s->wb.n - s->wo); if (r < 0) { if (errno == EINTR) continue; break; } s->wo += (size_t)r; }
     if (s->wo >= s->wb.n) { sclear(&s->wb); s->wo = 0; if (s->wb.cap > 1 << 20) sfree(&s->wb); }
 }
-static void trace(const char *dir, const char *s, size_t n) {     // HYPRCODE_LSP_LOG=file records the traffic
-    static FILE *f; static bool init; if (!init) { init = true; const char *p = getenv("HYPRCODE_LSP_LOG"); if (p && *p) f = fopen(p, "ae"); }
+static void trace(const char *dir, const char *s, size_t n) {     // RAISCODE_LSP_LOG=file records the traffic
+    static FILE *f; static bool init; if (!init) { init = true; const char *p = getenv("RAISCODE_LSP_LOG"); if (p && *p) f = fopen(p, "ae"); }
     if (f) { fprintf(f, "%s %.*s\n", dir, (int)MIN(n, 4000), s); fflush(f); }
 }
 static void sendm(Srv *s, const Str *m) { if (s->state == 2) return; trace("->", m->p, m->n); sfmt(&s->wb, "Content-Length: %zu\r\n\r\n", m->n); sput(&s->wb, m->p, m->n); flushw(s); }
@@ -55,7 +55,7 @@ static void did_open(Srv *s, Buf *b) {
     beat(b->hint_due = now_ms() + 200);
 }
 static void init(Srv *s) {
-    Str o = {0}; sfmt(&o, "{\"processId\":%d,\"clientInfo\":{\"name\":\"hyprcode\",\"version\":\"" HC_VERSION "\"},\"rootPath\":", (int)getpid()); jesc(&o, s->root, strlen(s->root));
+    Str o = {0}; sfmt(&o, "{\"processId\":%d,\"clientInfo\":{\"name\":\"raiscode\",\"version\":\"" HC_VERSION "\"},\"rootPath\":", (int)getpid()); jesc(&o, s->root, strlen(s->root));
     sputs(&o, ",\"rootUri\":"); uri(&o, s->root); sputs(&o, ",\"workspaceFolders\":[{\"uri\":"); uri(&o, s->root); sputs(&o, ",\"name\":"); jesc(&o, base_name(s->root), strlen(base_name(s->root)));
     sputs(&o, "}],\"capabilities\":{\"general\":{\"positionEncodings\":[\"utf-8\",\"utf-16\"]},\"window\":{\"workDoneProgress\":true},"
         "\"workspace\":{\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true},\"configuration\":true,\"workspaceFolders\":true,\"symbol\":{},\"executeCommand\":{}},"
@@ -462,7 +462,7 @@ const char *pkg_hint(const char *h) {
 }
 void lsp_health(void) {
     static const char *TL[][2] = {{"wl-copy", "clipboard on Wayland (package wl-clipboard)"}, {"git", "change bars and branch"}};
-    printf("hyprcode " HC_VERSION "\n\n"); char *c = config_path(), *f = theme_follow_file(); printf("config      %s%s\n", c, access(c, F_OK) ? "  (not created yet: Space , makes it)" : ""); printf("theme file  %s%s\n\n", f, access(f, F_OK) ? "  (missing: using charcoal)" : ""); free(c); free(f);
+    printf("raiscode " HC_VERSION "\n\n"); char *c = config_path(), *f = theme_follow_file(); printf("config      %s%s\n", c, access(c, F_OK) ? "  (not created yet: Space , makes it)" : ""); printf("theme file  %s%s\n\n", f, access(f, F_OK) ? "  (missing: using charcoal)" : ""); free(c); free(f);
     for (int i = 0; i < LEN(TL); i++) { char *e = find_exe(TL[i][0], NULL); printf("  %s %-12s %s\n", e ? "ok     " : "missing", TL[i][0], TL[i][1]); free(e); }
     printf("\n%-12s %-36s %s\n", "language", "server", "formatter");
     for (int i = 0; i < NLANGS; i++) {

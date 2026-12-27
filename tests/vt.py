@@ -1,4 +1,4 @@
-"""Runs the editor in a pty and keeps a picture of its screen. Only what hyprcode emits is understood."""
+"""Runs the editor in a pty and keeps a picture of its screen. Only what raiscode emits is understood."""
 import fcntl, os, pty, re, select, signal, struct, termios, time, unicodedata
 
 SEQ = re.compile(rb'\x1b\[([?<>=]?)([\d;:]*)( ?[@-~])|\x1b\][^\x07]*\x07')

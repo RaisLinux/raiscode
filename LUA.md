@@ -1,6 +1,6 @@
 # Lua
 
-Don't like something? Change it. Esc, Space, L opens `~/.config/hyprcode/init.lua`.
+Don't like something? Change it. Esc, Space, L opens `~/.config/raiscode/init.lua`.
 Save, and it runs. A mistake shows in the status line with its line number. Judgement-free.
 
 Needs Lua 5.4 or 5.5 on the system. No `init.lua`, no Lua loaded, no memory used.
@@ -25,7 +25,7 @@ end)
 hc.status(function() return os.date("%H:%M") end)  -- your bit of the status line
 ```
 
-Split it up: `require("mine")` loads `~/.config/hyprcode/lua/mine.lua`.
+Split it up: `require("mine")` loads `~/.config/raiscode/lua/mine.lua`.
 
 ## Settings
 
@@ -94,7 +94,7 @@ One run of your code is one undo.
 
 | Event | When |
 |---|---|
-| start, quit | hyprcode starts or quits |
+| start, quit | raiscode starts or quits |
 | open | A file is shown for the first time |
 | save, saved | Before and after saving |
 | change | Text changed |

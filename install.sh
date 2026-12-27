@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# hyprcode installer. Builds, then copies to ~/.local. Works on any Linux.
+# raiscode installer. Builds, then copies to ~/.local. Works on any Linux.
 #   -y            say yes to everything
 # To remove it: ./uninstall.sh
 set -eu

@@ -248,7 +248,7 @@ void lua_start(void) {                              // called at the end of conf
     lua_pushcclosure(L, l_optset, 0); lua_setfield(L, -2, "__newindex"); lua_pushcclosure(L, l_optget, 0); lua_setfield(L, -2, "__index");
     lua_setmetatable(L, -2); lua_setfield(L, -2, "opt");
     lua_setglobal(L, "hc");
-    // require("x") finds ~/.config/hyprcode/lua/x.lua; print shows a message
+    // require("x") finds ~/.config/raiscode/lua/x.lua; print shows a message
     char *d = config_dir(), *boot = xfmt("package.path='%s/lua/?.lua;'..package.path; print=function(...) local t={...} for i=1,select('#',...) do t[i]=tostring(t[i]) end hc.msg(table.concat(t,'  ')) end", d);
     if (luaL_loadbufferx(L, boot, strlen(boot), "=boot", NULL)) pop(L, 1); else call(0, 0);
     free(d); free(boot);
@@ -311,8 +311,8 @@ const char *lua_filetype(const char *base) {
 }
 void lua_write_default(const char *p) {
     static const char T[] =
-        "-- Your code. Runs when hyprcode starts and again each time you save it.\n"
-        "-- Everything it can do: LUA.md in the hyprcode folder.\n\n"
+        "-- Your code. Runs when raiscode starts and again each time you save it.\n"
+        "-- Everything it can do: LUA.md in the raiscode folder.\n\n"
         "-- hc.opt.relative_numbers = false\n"
         "-- hc.color{ accent = \"#d7729f\" }\n\n"
         "-- A key that runs a command, and one that runs your function:\n"

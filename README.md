@@ -1,4 +1,4 @@
-# hyprcode
+# raiscode
 
 <img width="60%" alt="image" src="https://github.com/user-attachments/assets/d77f50e4-8ea7-4598-9c1a-f329a30e5de8" />
 
@@ -8,12 +8,12 @@ A code editor for the terminal. Small, fast, quiet.
 
 You open it and type. Groundbreaking, we know.
 Keys work like VS Code, Ctrl+K cuts like nano, and Esc gives you Helix.
-It matches [hyprminimal](https://github.com/jasurlive/hyprminimal), and looks fine without it.
+It matches [raisdesk](https://github.com/jasurlive/hyprminimal), and looks fine without it.
 
 ## Install
 
 ```bash
-cd hyprcode && ./install.sh
+cd raiscode && ./install.sh
 ```
 
 Any Linux: Arch, Debian, Ubuntu, Fedora, openSUSE, Alpine, Void, and the old server nobody dares to reboot.
@@ -63,7 +63,7 @@ All keys: [KEYBINDINGS.md](KEYBINDINGS.md). More help: [GUIDE.md](GUIDE.md). You
 Same machine, same files, next to Helix 25.07. The normal file is 85 KB of dense C, which Helix does not enjoy.
 Without language servers: those eat what they eat, in any editor.
 
-| | hyprcode | Helix |
+| | raiscode | Helix |
 |---|---|---|
 | Start, normal file | 4 ms | 100 ms |
 | Start, 18 MB of C | 27 ms | 582 ms |
@@ -74,13 +74,13 @@ Without language servers: those eat what they eat, in any editor.
 | Key to screen, 18 MB of C | 0.4 ms | 1.4 ms |
 | CPU while idle | 0 | 0 |
 
-Measure it yourself: `python3 tests/bench.py FILE WORD ./hyprcode helix`. Trust no README.
+Measure it yourself: `python3 tests/bench.py FILE WORD ./raiscode helix`. Trust no README.
 
 ## Files
 
 | File | What |
 |---|---|
-| `~/.config/hyprcode/config.toml` | Settings |
-| `~/.config/hyprcode/init.lua` | Your own code |
-| `~/.config/hyprcode/ignore` | Files to hide from search |
-| `~/.local/state/hyprcode/` | Last positions, rescued files |
+| `~/.config/raiscode/config.toml` | Settings |
+| `~/.config/raiscode/init.lua` | Your own code |
+| `~/.config/raiscode/ignore` | Files to hide from search |
+| `~/.local/state/raiscode/` | Last positions, rescued files |

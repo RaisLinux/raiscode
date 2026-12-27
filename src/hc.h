@@ -1,4 +1,4 @@
-// hyprcode - a small, fast, modal editor. Shared types and API.
+// raiscode - a small, fast, modal editor. Shared types and API.
 #pragma once
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
@@ -191,7 +191,7 @@ bool config_changed(void);                          // on disk, since the last c
 void config_each(void (*fn)(const char *name, const char *val, void *u), void *u);
 char *config_path(void);
 const char *config_lang(const char *lang, const char *key); // [language.X] overrides, else NULL
-bool theme_set(const char *name);                   // "auto" follows hyprminimal
+bool theme_set(const char *name);                   // "auto" follows raisdesk
 const char *theme_name_at(int i);
 char *theme_follow_file(void);
 void bind_key(int mode, const char *seq, const char *action);

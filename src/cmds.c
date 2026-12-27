@@ -923,7 +923,7 @@ static void c_cquit(const char *a) { quit_ans('n'); ed.exitcode = 1; (void)a; }
 static void c_open(const char *a) { if (*a) { char *d = xstrdup(a); int l = -1, c = 0; char *q = strchr(d, ':'); if (q && isdigit((unsigned char)q[1]) && access(d, F_OK)) { *q = 0; sscanf(q + 1, "%d:%d", &l, &c); l--; c = MAX(0, c - 1); } open_at(d, l, c); free(d); } else picker_open(PK_FILES, "files", ed.cwd); }
 static void c_new(const char *a) { if (*a) open_path(a); else { fresh(); set_mode(INSERT); } }
 static void c_close(const char *a) { (void)a; close_buf(B_, false); }
-static void c_closequit(const char *a) { if (ed.bufs.n > 1 && ed.root && ed.root->v) c_close(a); else c_quit(a); }    // split, then tab, then hyprcode
+static void c_closequit(const char *a) { if (ed.bufs.n > 1 && ed.root && ed.root->v) c_close(a); else c_quit(a); }    // split, then tab, then raiscode
 static void c_closef(const char *a) { (void)a; close_buf(B_, true); }
 static void c_closeothers(const char *a) { (void)a; for (int i = ed.bufs.n - 1; i >= 0; i--) if (ed.bufs.v[i] != B_ && !buf_modified(ed.bufs.v[i])) close_buf(ed.bufs.v[i], true); }
 static void c_reopen(const char *a) { (void)a; if (!ed.closed.n) { msg(0, "No closed files"); return; } char *p = ed.closed.v[--ed.closed.n]; open_path(p); free(p); }
@@ -1073,7 +1073,7 @@ static void sh_done(int st, Str *out, Str *err, void *u) {
 static void c_sh(const char *a) { if (!*a) { cmdline_open("sh "); return; } char *av[] = {"sh", "-c", (char *)a, NULL}; msg(0, "Running..."); job_run(av, ed.cwd, NULL, 0, sh_done, NULL); }
 static void c_terminal(const char *a) {
     (void)a; const char *sh = getenv("SHELL"); char *av[] = {(char *)(sh && *sh ? sh : "sh"), NULL};
-    run_fg(av, -1, false, "Type exit to go back to hyprcode", false);
+    run_fg(av, -1, false, "Type exit to go back to raiscode", false);
 }
 static char *lastrun;
 static void run_done(const char *z) {
