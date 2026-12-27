@@ -385,21 +385,21 @@ static void lx_code(Lang *l, const char *s, int n, uint64_t *sp, uint8_t *o) {
     *sp = st;
 }
 
-// ── CSS ── state: mode (1 comment), arg = brace depth
+// ── CSS ── state: mode (1 comment), arg = brace depth, then open parentheses of a value
 static void lx_css(Lang *l, const char *s, int n, uint64_t *sp, uint8_t *o) {
-    int mode = (int)(*sp & 0xFF), depth = (int)(*sp >> 8 & 0xFF), i = 0;
-    bool val = false;
+    int mode = (int)(*sp & 0xFF), depth = (int)(*sp >> 8 & 0xFF), par = (int)(*sp >> 16 & 0xFF), i = 0;
+    bool val = par > 0, var = false;             // a value goes on to the next line inside ( )
     while (i < n) {
         if (mode == 1) { int e = findz(s, n, i, "*/"), k = e < 0 ? n : e + 2; mk(o, i, k, T_COMMENT); i = k; if (e >= 0) mode = 0; continue; }
         char c = s[i], d = i + 1 < n ? s[i + 1] : 0;
         if (c == '/' && d == '*') { mode = 1; continue; }
         if (c == '/' && d == '/' && (l->flags & F_SLASH)) { mk(o, i, n, T_COMMENT); break; }
         if (c == '"' || c == '\'') { int e = i + 1; while (e < n && s[e] != c) e += s[e] == '\\' ? 2 : 1; e = MIN(n, e + 1); mk(o, i, e, T_STRING); i = e; continue; }
-        if (c == '{') { if (depth < 255) depth++; val = false; o[i++] = T_PUNCT; continue; }
-        if (c == '}') { if (depth) depth--; val = false; o[i++] = T_PUNCT; continue; }
-        if (c == ';') { val = false; o[i++] = T_PUNCT; continue; }
+        if (c == '{') { if (depth < 255) depth++; val = false; par = 0; o[i++] = T_PUNCT; continue; }
+        if (c == '}') { if (depth) depth--; val = false; par = 0; o[i++] = T_PUNCT; continue; }
+        if (c == ';') { val = var = false; par = 0; o[i++] = T_PUNCT; continue; }
         if (c == '@') { int k = i + 1; while (k < n && (isalnum((unsigned char)s[k]) || s[k] == '-')) k++; mk(o, i, k, T_CONTROL); i = k; val = true; continue; }
-        if (c == '$' || (c == '-' && d == '-')) { int k = i + 1; while (k < n && (isalnum((unsigned char)s[k]) || s[k] == '-' || s[k] == '_')) k++; mk(o, i, k, T_VAR); i = k; continue; }
+        if (c == '$' || (c == '-' && d == '-')) { int k = i + 1; while (k < n && (isalnum((unsigned char)s[k]) || s[k] == '-' || s[k] == '_')) k++; mk(o, i, k, T_VAR); i = k; var = true; continue; }
         if (c == '#' && val && isxdigit((unsigned char)d)) { int k = i + 1; while (k < n && isxdigit((unsigned char)s[k])) k++; mk(o, i, k, T_NUMBER); i = k; continue; }
         if ((c == '.' || c == '#') && !val && (isalpha((unsigned char)d) || d == '_' || d == '-')) { int k = i + 1; while (k < n && (isword((unsigned char)s[k]) || s[k] == '-')) k++; mk(o, i, k, c == '.' ? T_TYPE : T_FUNC); i = k; continue; }
         if (isdigit((unsigned char)c) || ((c == '.' || c == '-') && isdigit((unsigned char)d))) { int k = i + 1; while (k < n && (isalnum((unsigned char)s[k]) || s[k] == '.' || s[k] == '%')) k++; mk(o, i, k, T_NUMBER); i = k; continue; }
@@ -411,10 +411,12 @@ static void lx_css(Lang *l, const char *s, int n, uint64_t *sp, uint8_t *o) {
             if (prop) { mk(o, k, j, T_NONE); o[j] = T_PUNCT; k = j + 1; val = true; }
             i = k; continue;
         }
-        if (c == ':' && depth && !val && findz(s, n, i, "{") < 0) val = true;
+        if (c == ':' && (depth || var) && !val && findz(s, n, i, "{") < 0) val = true;
+        if (c == '(' && val && par < 255) par++;
+        if (c == ')' && par) par--;
         o[i] = isspace((unsigned char)c) ? T_NONE : c == '!' || c == '&' ? T_KEYWORD : T_PUNCT; i++;
     }
-    *sp = (uint64_t)mode | (uint64_t)depth << 8;
+    *sp = (uint64_t)mode | (uint64_t)depth << 8 | (uint64_t)par << 16;
 }
 
 // ── HTML, PHP, XML ── out: bits 0-3 mode, 4 in script tag, 5 in style tag
@@ -580,4 +582,60 @@ LexState lex_line(Lang *l, const char *s, int n, LexState st, uint8_t *o) {
     default: mk(o, 0, n, T_NONE);
     }
     return st;
+}
+
+// ── colour codes ── #rgb #rgba #rrggbb #rrggbbaa rgb() rgba() hsl() hsla(), in CSS values and in strings
+static int hexv(char c) { return c <= '9' ? c - '0' : (c | 32) - 'a' + 10; }
+static int hex_color(const char *s, int n, int i, double *c) {      // returns the end, or 0
+    int k = i + 1, d; while (k < n && k - i < 10 && isxdigit((unsigned char)s[k])) k++;
+    d = k - i - 1;
+    if ((d != 3 && d != 4 && d != 6 && d != 8) || (k < n && (isword((unsigned char)s[k]) || s[k] == '-'))) return 0;
+    if (i && (isword((unsigned char)s[i - 1]) || s[i - 1] == '&' || s[i - 1] == '/')) return 0;
+    if ((i >= 4 && !strncasecmp(s + i - 4, "url(", 4)) || (i >= 6 && !strncasecmp(s + i - 6, "href=", 5))) return 0;    // a link to an id
+    int w = d < 6 ? 1 : 2;
+    for (int j = 0; j < d / w; j++) { const char *p = s + i + 1 + j * w; c[j] = w == 1 ? hexv(*p) * 17 : hexv(p[0]) * 16 + hexv(p[1]); }
+    if (d == 4 || d == 8) c[3] /= 255;
+    return k;
+}
+static int fn_color(const char *s, int n, int i, double *c) {
+    bool hsl = (s[i] | 32) == 'h'; int k = i + 3, a = 0;
+    if (n - i < 10 || strncasecmp(s + i, hsl ? "hsl" : "rgb", 3) || (i && (isword((unsigned char)s[i - 1]) || strchr("-.$@", s[i - 1])))) return 0;
+    if ((s[k] | 32) == 'a') k++;
+    if (s[k++] != '(') return 0;
+    char t[96]; int m = MIN(n - k, (int)sizeof t - 1); memcpy(t, s + k, (size_t)m); t[m] = 0;
+    for (char *p = t, *e;; p = e) {
+        while (*p == ' ' || *p == ',' || *p == '/') p++;
+        if (*p == ')') { if (a < 3) return 0; k += (int)(p - t) + 1; break; }
+        char *q = p + (*p == '-' || *p == '+');
+        if (a > 3 || !(isdigit((unsigned char)*q) || (*q == '.' && isdigit((unsigned char)q[1]))) || (q[0] == '0' && (q[1] | 32) == 'x')) return 0;
+        double v = strtod(p, &e);
+        if (!(v > -1e6 && v < 1e6)) return 0;
+        bool pc = *e == '%'; if (pc) e++; else if (hsl && !a && !strncasecmp(e, "deg", 3)) e += 3;
+        if (!strchr(" ,/)", *e) || !*e) return 0;
+        c[a] = a == 3 ? (pc ? v / 100 : v) : pc && !hsl ? v * 2.55 : v;
+        a++;
+    }
+    if (hsl) {
+        int h = (int)c[0] % 360; double S = CLAMP(c[1], 0, 100) / 100, L = CLAMP(c[2], 0, 100) / 100, A = S * MIN(L, 1 - L);
+        if (h < 0) h += 360;
+        for (int j = 0; j < 3; j++) { int x = ((j == 0 ? 0 : j == 1 ? 240 : 120) + h) % 360; double y = MIN(x / 30.0 - 3, 9 - x / 30.0); c[j] = 255 * (L - A * CLAMP(y, -1, 1)); }
+    }
+    return k;
+}
+void find_colors(const char *s, int n, const uint8_t *tok, Swatches *out) {
+    out->n = 0;
+    if (!cfg.colors) return;
+    for (int i = 0; i < n; i++) {
+        char ch = s[i]; double c[4] = {0, 0, 0, 1}; int e = 0;
+        if (ch == '#') { if (tok[i] == T_NUMBER || tok[i] == T_STRING) e = hex_color(s, n, i, c); }
+        else if ((ch | 32) == 'r' || (ch | 32) == 'h') { if (tok[i] == T_FUNC || tok[i] == T_STRING) e = fn_color(s, n, i, c); }
+        if (!e) continue;
+        uint32_t bg = 0; double al = CLAMP(c[3], 0, 1), lum = 0; static const double W[] = {.299, .587, .114};
+        for (int j = 0; j < 3; j++) {               // see-through colours are mixed with the background
+            double x = CLAMP(c[j], 0, 255) * al + (th.bg >> (16 - 8 * j) & 255) * (1 - al);
+            bg = bg << 8 | (uint32_t)(x + .5); lum += x * W[j];
+        }
+        vpush(*out, ((Swatch){i, e, bg, lum > 140 ? 0x000000 : 0xFFFFFF}));
+        i = e - 1;
+    }
 }

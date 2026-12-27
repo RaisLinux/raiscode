@@ -32,6 +32,7 @@ static const struct { const char *name; int t; size_t off; int def; const char *
     B("format-on-save", format_on_save, 0, "run the formatter before every save"),
     B("auto-save", autosave, 1, "save when the window loses focus"),
     B("inlay-hints", hints, 1, "type and parameter hints from the language server"),
+    B("color-codes", colors, 1, "paint #d7729f, rgb() and hsl() in the colour they stand for"),
     B("inline-diagnostics", eol_diag, 1, "errors and warnings at the end of the line"),
     B("hidden-files", hidden, 1, "show dotfiles in pickers and search"),
     B("gitignore", gitignore, 0, "also skip what .gitignore lists (would hide .env)"),

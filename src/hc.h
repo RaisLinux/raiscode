@@ -130,6 +130,9 @@ extern const int NLANGS;
 Lang *lang_for(const char *path, const char *head, size_t n);
 Lang *lang_named(const char *name, int n);
 LexState lex_line(Lang *l, const char *s, int n, LexState st, uint8_t *out);
+typedef struct { int a, b; uint32_t bg, fg; } Swatch;    // a colour code at bytes [a, b), and a text colour readable on it
+typedef VEC(Swatch) Swatches;
+void find_colors(const char *s, int n, const uint8_t *tok, Swatches *out);
 
 // ───────────────────────── term.c ─────────────────────────
 enum { MOD_C = 1, MOD_A = 2, MOD_S = 4, MOD_W = 8 };
@@ -167,7 +170,7 @@ void key_name(Key k, char *out, size_t n);
 // ───────────────────────── config.c ─────────────────────────
 typedef struct {
     bool wrap, keybar, relnum, cursorline, trim, final_nl, autosave, guides, hints, eol_diag, bufferline, autopairs, format_on_save,
-        normal_ro, mouse, gitignore, hidden, auto_complete, start_insert, copy_line, wrap_indent;
+        normal_ro, mouse, colors, gitignore, hidden, auto_complete, start_insert, copy_line, wrap_indent;
     int scrolloff, complete_delay, tab_width, scroll_lines;
     char *theme;
 } Config;

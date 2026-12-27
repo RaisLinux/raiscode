@@ -312,6 +312,7 @@ bool screen_pos(View *v, size_t p, int *y, int *x) {
     return cy >= 0 && cy < v->h && col >= 0 && col < v->w;
 }
 static VEC(uint8_t) tk;
+static Swatches sw;
 static void draw_view(View *v, bool solo) {
     static Layout l; static Sels hits;
     Buf *b = v->b;
@@ -342,6 +343,7 @@ static void draw_view(View *v, bool solo) {
         static Str lt; const char *ls = l.n > LONG_LINE ? tx_ptr(&b->t, l.bol, (size_t)ln, &lt) : l.s, *S = l.s - l.off;
         vreserve(tk, ln + 8);
         st = lex_line(b->lang, ls, ln, st, tk.v);
+        find_colors(ls, ln, tk.v, &sw); int ci = 0;
         size_t eol = l.bol + (size_t)l.n;
         bool here = act && line == cline && cfg.cursorline;
         uint32_t lbg = here ? th.line : th.bg;
@@ -388,6 +390,8 @@ static void draw_view(View *v, bool solo) {
             }
             if (now) { s.bg = th.yellow; s.fg = th.bg; s.at = AT_BOLD; }     // the match you are on
             else if (p == br2 || (p == br && br2 != SIZE_MAX)) { s.at |= AT_BOLD; s.fg = th.accent; if (s.bg == lbg) s.bg = th.border; }
+            while (ci < sw.n && sw.v[ci].b <= g->i) ci++;
+            if (ci < sw.n && sw.v[ci].a <= g->i && s.bg == lbg) { s.bg = sw.v[ci].bg; s.fg = sw.v[ci].fg; }    // selections and matches stay on top
             for (int d = 0; dg && d < b->diags.n; d++) { Diag *e = &b->diags.v[d]; if (p >= e->a && p < MAX(e->b, e->a + 1) && e->sev <= 3) { s.at |= AT_CURL; s.ul = sevcol(e->sev); break; } }
             if (cur && act) { s.bg = th.accent; s.fg = th.on_accent; }
             unsigned char c = (unsigned char)S[g->i];
@@ -434,6 +438,7 @@ void draw_buf_preview(Buf *b, int line, int h0, int h1, int y, int x, int h, int
         const char *s = tx_ptr(&b->t, p, (size_t)len, &tmp);
         vreserve(tk, len + 8);
         st = lex_line(b->lang, s, len, st, tk.v);
+        find_colors(s, len, tk.v, &sw); int ci = 0;
         bool on = top + r == line && h1 >= 0;
         if (on) fill(y + r, x, 1, w, (Style){th.fg, th.line, 0, 0});
         char nb[16]; int k = snprintf(nb, sizeof nb, "%4d ", top + r + 1);
@@ -443,6 +448,8 @@ void draw_buf_preview(Buf *b, int line, int h0, int h1, int y, int x, int h, int
             if (s[i] == '\t') cw = b->tabw - col % b->tabw;
             if (k + col + cw > w) break;
             Style z = th.tok[tk.v[i]]; z.bg = on ? th.line : th.bg;
+            while (ci < sw.n && sw.v[ci].b <= i) ci++;
+            if (ci < sw.n && sw.v[ci].a <= i) { z.bg = sw.v[ci].bg; z.fg = sw.v[ci].fg; }
             if (on && i >= h0 && i < h1) { z.bg = th.sel; z.at |= AT_BOLD; }
             if ((unsigned char)s[i] < 0x20) for (int c = 0; c < cw; c++) put(y + r, x + k + col + c, " ", 1, 1, z); else put(y + r, x + k + col, s + i, g, cw, z);
             i += g;

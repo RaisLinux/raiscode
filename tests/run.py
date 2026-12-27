@@ -268,6 +268,19 @@ def follows_hyprminimal(c):
     def colors(bg): open(c.d + '/colors', 'w').write('background %s\nforeground #d4d4d4\ncursor #a3a3a3\n' % bg + ''.join('color%d #808080\n' % i for i in range(1, 7)))
     colors('#101112'); c.w('a.txt', 'x\n'); t = c.run('a.txt'); assert t.g[5][30][2] == (16, 17, 18); colors('#203040'); t.pump(0.2); assert t.g[5][30][2] == (32, 48, 64)
 @test
+def color_codes(c):
+    c.w('a.scss', '$b: #d7729f;\n#fade { color: #fff; }\n.a {\n  color: rgb(255, 0 0 / 50%);\n  background: linear-gradient(\n    hsl(120deg, 100%, 50%),\n    #00f 10%);\n  /* #123456 */ color: hsl(-120 100% 25%); margin: rgb(1, 2);\n}\n')
+    t = c.run('a.scss'); L = lambda s: next((y, t.row(y).index(s)) for y in range(29) if s in t.row(y))
+    def at(s, d=0): y, x = L(s); return t.g[y][x + d][1:3]
+    bg = t.g[20][50][2]; W = (255, 255, 255); K = (0, 0, 0)
+    assert at('#d7729f') == at('#d7729f', 6) == (K, (0xd7, 0x72, 0x9f)), at('#d7729f'); assert at('#d7729f', 7)[1] != (0xd7, 0x72, 0x9f)
+    assert at('#fade')[1] == bg and at('#fff') == (K, W) and at('hsl(120deg') == (K, (0, 255, 0)) and at('#00f') == (W, (0, 0, 255)), t.text()
+    assert at('rgb(255')[1] == tuple(int((a + b) / 2 + .5) for a, b in zip((255, 0, 0), bg)), at('rgb(255'); assert at('hsl(-120') == (W, (0, 0, 128)), at('hsl(-120')
+    assert at('#123456')[1] == bg and at('rgb(1,')[1] == bg
+    t.send('S-end'); assert at('#d7729f')[1] != (0xd7, 0x72, 0x9f)
+    c.w('b.html', '<a href="#fade" style="color:#0f0">x</a>\n<style>\nb { color: #f00 }\n</style>\n'); t = c.run('b.html'); assert at('#0f0')[1] == (0, 255, 0) and at('#f00')[1] == (255, 0, 0) and at('#fade')[1] != (0xff, 0xaa, 0xdd)
+    c.cfg('color-codes = false\n'); t = c.run('a.scss'); assert at('#fff')[1] == bg
+@test
 def theme_picker_saves(c): c.w('a.txt', 'x\n'); t = c.run('a.txt'); t.send('esc'); t.type(' t'); t.type('grub'); t.send('ret'); assert 'theme = "gruvbox"' in open(c.d + '/c/hyprcode/config.toml').read()
 @test
 def git_marks(c):

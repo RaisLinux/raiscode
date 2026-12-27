@@ -29,6 +29,9 @@ Change one colour:
 accent = "#d7729f"
 ```
 
+Colour codes in CSS and in strings (`#d7729f`, `rgb()`, `hsl()`) are painted in their own colour.
+Don't want that? `color-codes = false` under `[editor]`.
+
 ## 3. Your own keys
 
 ```toml
