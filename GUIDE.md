@@ -95,6 +95,8 @@ green added, blue changed, red deleted. Alt+J / K goes to the next / previous ch
 - Files that need root: just edit and save. It asks, then sudo asks.
 - Closing a tab or quitting asks about unsaved files: save, discard or cancel.
 - Files save when you leave the window. Turn off: `auto-save = false`.
+- `auto-save-no-errors = true` auto-saves only files without errors. It asks the language server, so a file without one is saved as usual. Off by default.
+- Saving strips trailing spaces only from lines you changed. The rest of the file stays as it was.
 - If the editor is killed, unsaved text comes back when you open the file again.
 - If another program changes an open file, it reloads. If you changed it too, the editor asks you to choose.
 - The explorer deletes to the trash.

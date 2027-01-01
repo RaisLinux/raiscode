@@ -45,6 +45,7 @@ static size_t topos(Srv *s, Buf *b, J *j) {
 static void docj(Buf *b, Str *o) { sputs(o, "{\"textDocument\":{\"uri\":"); uri(o, b->path); sputch(o, '}'); }
 static J *cap(Srv *s, const char *c) { return s && s->state == 1 ? jget(s->caps, c) : NULL; }
 bool lsp_can(Buf *b, const char *c) { return b->srv && jtrue(b->srv->caps, c) && b->srv->state == 1; }
+int lsp_state(Buf *b) { return !b->srv || b->srv->state == 2 ? 0 : b->lsp_open ? 2 : 1; }
 static const char *langid(Buf *b) { const char *e = b->path ? strrchr(b->path, '.') : NULL; if (e && !strcmp(e, ".jsx")) return "javascriptreact"; return b->lang->lsp_id ? b->lang->lsp_id : b->lang->name; }
 
 static void did_open(Srv *s, Buf *b) {
@@ -59,7 +60,7 @@ static void init(Srv *s) {
     sputs(&o, ",\"rootUri\":"); uri(&o, s->root); sputs(&o, ",\"workspaceFolders\":[{\"uri\":"); uri(&o, s->root); sputs(&o, ",\"name\":"); jesc(&o, base_name(s->root), strlen(base_name(s->root)));
     sputs(&o, "}],\"capabilities\":{\"general\":{\"positionEncodings\":[\"utf-8\",\"utf-16\"]},\"window\":{\"workDoneProgress\":true},"
         "\"workspace\":{\"applyEdit\":true,\"workspaceEdit\":{\"documentChanges\":true},\"configuration\":true,\"workspaceFolders\":true,\"symbol\":{},\"executeCommand\":{}},"
-        "\"textDocument\":{\"synchronization\":{\"didSave\":true},\"publishDiagnostics\":{\"relatedInformation\":false},"
+        "\"textDocument\":{\"synchronization\":{\"didSave\":true},\"publishDiagnostics\":{\"relatedInformation\":false,\"versionSupport\":true},"
         "\"completion\":{\"contextSupport\":true,\"completionItem\":{\"snippetSupport\":SNIP ,\"documentationFormat\":[\"markdown\",\"plaintext\"],\"insertReplaceSupport\":false,\"resolveSupport\":{\"properties\":[\"documentation\",\"detail\",\"additionalTextEdits\"]}}},"
         "\"hover\":{\"contentFormat\":[\"markdown\",\"plaintext\"]},\"signatureHelp\":{\"signatureInformation\":{\"parameterInformation\":{\"labelOffsetSupport\":true},\"activeParameterSupport\":true}},"
         "\"definition\":{\"linkSupport\":true},\"typeDefinition\":{\"linkSupport\":true},\"implementation\":{\"linkSupport\":true},\"references\":{},\"rename\":{},\"formatting\":{},\"rangeFormatting\":{},"
@@ -327,11 +328,13 @@ static void handle(Srv *s, const char *body, size_t n) {
     } else if (me && !strcmp(me, "textDocument/publishDiagnostics")) {
         char *p = unuri(jstr(m, "params.uri")); Buf *b = p ? buf_find(p) : NULL; free(p);
         if (b && b->srv == s) {
+            J *dv = jget(m, "params.version"); bool fresh = !b->lsp_nchg && dv && dv->t == J_NUM && (int)dv->num == b->lsp_ver;
             lsp_flush(b);
             for (int i = 0; i < b->diags.n; i++) { free(b->diags.v[i].msg); free(b->diags.v[i].src); free(b->diags.v[i].raw); }
             b->diags.n = 0; J *l = jget(m, "params.diagnostics");
             for (J *e = l ? l->child : NULL; e && b->diags.n < 2000; e = e->next) { Diag d = {topos(s, b, jget(e, "range.start")), topos(s, b, jget(e, "range.end")), jint(e, "severity", 1), xstrdup(jstr(e, "message")), jstr(e, "source") ? xstrdup(jstr(e, "source")) : NULL, xstrndup(e->raw, (size_t)e->rawn)}; d.b = MAX(d.a, d.b); vpush(b->diags, d); }
             if (b->diags.n) qsort(b->diags.v, (size_t)b->diags.n, sizeof(Diag), dcmp);
+            if (fresh) { b->diag_ver = b->ver; if (b->save_due) beat(b->save_due = now_ms()); }
             ed.dirty = true;
         }
     } else if (me && !strcmp(me, "$/progress")) {

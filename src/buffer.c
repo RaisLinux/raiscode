@@ -262,24 +262,30 @@ bool undo_do(View *v, bool redo) {
 }
 
 // ── saving ──
-static void tidy(Buf *b) {
+static void tidy(Buf *b) {                          // only lines you changed: the rest stays as it was on disk
+    uint8_t *mine = NULL; bool had_nl = true;
     undo_begin(b, NULL, U_OTHER);
     if (cfg.trim && strcmp(b->lang->name, "markdown") && strcmp(b->lang->name, "diff"))
         for (int l = tx_lines(&b->t) - 1; l >= 0; l--) {
             size_t s = tx_bol(&b->t, l), e = tx_eol(&b->t, l), q = e;
             while (q > s && (tx_at(&b->t, q - 1) == ' ' || tx_at(&b->t, q - 1) == '\t')) q--;
             if (q == e) continue;
+            if (!mine) mine = touched_lines(b, &had_nl);
+            if (!mine[l]) continue;
             if (auto_saving && ed.v && ed.v->b == b && tx_line(&b->t, psel(ed.v)->h) == l) continue;    // don't move the cursor mid-thought
             buf_replace(b, q, e - q, "", 0);
         }
     size_t n = tx_len(&b->t);
-    if (cfg.final_nl && n && tx_at(&b->t, n - 1) != '\n') {
+    bool add = cfg.final_nl && n && tx_at(&b->t, n - 1) != '\n';
+    if (add && !mine) mine = touched_lines(b, &had_nl);
+    if (add && (had_nl || mine[tx_lines(&b->t) - 1])) {
         // text after the cursor must not push it down a line
         Sels keep = {0}; View *v = ed.v && ed.v->b == b ? ed.v : NULL;
         if (v) sels_copy(&keep, &v->s);
         buf_replace(b, n, 0, "\n", 1);
         if (v) { sels_copy(&v->s, &keep); vfree(keep); }
     }
+    free(mine);
     undo_end(b, NULL);
 }
 static bool write_all(int fd, Buf *b) {

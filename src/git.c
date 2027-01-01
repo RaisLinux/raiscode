@@ -182,6 +182,23 @@ static void diff(const Lns *A, const Lns *B, Hunks *out) {
     for (int i = rev.n - 1; i >= 0; i--) hunk_add(out, s + rev.v[i].a, rev.v[i].an, s + rev.v[i].b, rev.v[i].bn);
     free(V); vfree(tr); vfree(rev);
 }
+uint8_t *touched_lines(Buf *b, bool *had_nl) {
+    int lines = tx_lines(&b->t); uint8_t *o = xcalloc((size_t)lines + 1, 1); Str s = {0};
+    *had_nl = true;
+    if (!b->path || !read_file(b->path, &s)) { sfree(&s); memset(o, 1, (size_t)lines); return o; }   // a new file: all of it is yours
+    if (b->crlf) { char *w = s.p; for (size_t i = 0; i < s.n; i++) if (!(s.p[i] == '\r' && i + 1 < s.n && s.p[i + 1] == '\n')) *w++ = s.p[i]; s.n = (size_t)(w - s.p); }
+    *had_nl = !s.n || s.p[s.n - 1] == '\n';
+    Lns A = {0}, B = {0}; Hunks h = {0};
+    split(s.p, s.n, &A); split(tx_all(&b->t), tx_len(&b->t), &B); diff(&A, &B, &h);
+    if (h.n && h.v[h.n - 1].an && h.v[h.n - 1].a + h.v[h.n - 1].an == A.n) *had_nl = true;    // the old last line is gone, so the one that is last now had a newline
+    for (int i = 0; i < h.n; i++) {
+        Hunk *k = &h.v[i];
+        if (k->an && k->bn && k->an + k->bn > 1500) continue;    // diff may have given up here: when unsure, leave lines alone
+        for (int l = k->b; l < k->b + k->bn && l < lines; l++) o[l] = 1;
+    }
+    vfree(A); vfree(B); vfree(h); sfree(&s);
+    return o;
+}
 void apply_text(Buf *b, const char *s, size_t n) {
     size_t bn = tx_len(&b->t); char *old = xstrndup(tx_all(&b->t), bn); Lns A = {0}, B = {0}; Hunks h = {0};
     split(old, bn, &A); split(s, n, &B); diff(&A, &B, &h);

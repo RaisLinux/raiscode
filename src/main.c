@@ -46,11 +46,25 @@ static void on_files(void) {
     free(tf);
 }
 
+// with auto-save-no-errors a file waits here until the server has seen its latest text. Some servers say nothing
+// when nothing changed, so after 3 seconds the errors already known decide.
+static void autosave(Buf *b, bool blur) {
+    if (!b->path || !buf_modified(b) || b->readonly || b->recovered) { b->save_due = 0; return; }
+    if (cfg.autosave_clean && lsp_state(b)) {
+        int64_t now = now_ms(); bool seen = b->diag_ver == b->ver;
+        if (blur && !seen) { beat(b->save_due = now + 3000); return; }
+        if (lsp_state(b) == 1) { beat(b->save_due = now + 1000); return; }
+        b->save_due = 0;
+        for (int i = 0; i < b->diags.n; i++) if (b->diags.v[i].sev == 1) { msg(2, "Not auto-saved: %s has errors", buf_name(b)); return; }
+    }
+    b->save_due = 0; auto_saving = true; buf_save(b, NULL, false); auto_saving = false;
+}
 static void tick(void) {
     int64_t now = now_ms(); if (now < due) return;
     due = INT64_MAX;
     if (ed.due_complete) { if (ed.due_complete <= now) { compl_trigger(false); ed.dirty = true; } else beat(ed.due_complete); }
     for (int i = 0; i < ed.bufs.n; i++) { Buf *b = ed.bufs.v[i]; if (!b->git_due) continue; if (b->git_due <= now) { git_diff(b); ed.dirty = true; } else beat(b->git_due); }
+    for (int i = 0; i < ed.bufs.n; i++) { Buf *b = ed.bufs.v[i]; if (!b->save_due) continue; if (b->save_due <= now) { autosave(b, false); ed.dirty = true; } else beat(b->save_due); }
     lsp_tick(now); lua_tick(now);
 }
 static void events(bool flush) {
@@ -60,8 +74,8 @@ static void events(bool flush) {
         if (e.t == EV_KEY) handle_key(e.key);
         else if (e.t == EV_MOUSE) handle_mouse(&e);
         else if (e.t == EV_PASTE) { if (ui_active()) ui_paste(e.text.p, e.text.n); else if (ed.mode == INSERT || !cfg.normal_ro) { compl_close(); paste_text(e.text.p, e.text.n); view_fix(ed.v); } else msg(2, "Normal mode is read-only: press i to edit"); }
-        else if (e.t == EV_FOCUS) { lua_event("focus", NULL); git_status(); for (int i = 0; i < ed.bufs.n; i++) buf_check_disk(ed.bufs.v[i]); }
-        else if (e.t == EV_BLUR && !lua_event("blur", NULL) && cfg.autosave) { auto_saving = true; for (int i = 0; i < ed.bufs.n; i++) { Buf *b = ed.bufs.v[i]; if (b->path && buf_modified(b) && !b->readonly && !b->recovered) buf_save(b, NULL, false); } auto_saving = false; }
+        else if (e.t == EV_FOCUS) { lua_event("focus", NULL); git_status(); for (int i = 0; i < ed.bufs.n; i++) { ed.bufs.v[i]->save_due = 0; buf_check_disk(ed.bufs.v[i]); } }
+        else if (e.t == EV_BLUR && !lua_event("blur", NULL) && (cfg.autosave || cfg.autosave_clean)) for (int i = 0; i < ed.bufs.n; i++) autosave(ed.bufs.v[i], true);
         if (++n > 5000) break;
     }
 }

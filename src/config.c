@@ -31,6 +31,7 @@ static const struct { const char *name; int t; size_t off; int def; const char *
     B("final-newline", final_nl, 1, "end files with a newline on save"),
     B("format-on-save", format_on_save, 0, "run the formatter before every save"),
     B("auto-save", autosave, 1, "save when the window loses focus"),
+    B("auto-save-no-errors", autosave_clean, 0, "auto-save, but only files without errors (needs a language server)"),
     B("inlay-hints", hints, 1, "type and parameter hints from the language server"),
     B("color-codes", colors, 1, "paint #d7729f, rgb() and hsl() in the colour they stand for"),
     B("inline-diagnostics", eol_diag, 1, "errors and warnings at the end of the line"),

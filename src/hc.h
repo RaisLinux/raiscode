@@ -169,7 +169,7 @@ void key_name(Key k, char *out, size_t n);
 
 // ───────────────────────── config.c ─────────────────────────
 typedef struct {
-    bool wrap, keybar, relnum, cursorline, trim, final_nl, autosave, guides, hints, eol_diag, bufferline, autopairs, format_on_save,
+    bool wrap, keybar, relnum, cursorline, trim, final_nl, autosave, autosave_clean, guides, hints, eol_diag, bufferline, autopairs, format_on_save,
         normal_ro, mouse, colors, gitignore, hidden, auto_complete, start_insert, copy_line, wrap_indent;
     int scrolloff, complete_delay, tab_width, scroll_lines;
     char *theme;
@@ -229,6 +229,8 @@ typedef struct Buf {
     off_t fsize;
     struct Srv *srv;
     int lsp_ver, lsp_nchg;
+    uint64_t diag_ver;                              // the text version the diagnostics were made for
+    int64_t save_due;                               // auto-save waits for the server's verdict until then
     bool lsp_open, lsp_full;
     Str lsp_chg;
     int64_t hint_due;
@@ -452,6 +454,7 @@ typedef enum { L_DEF, L_TYPEDEF, L_IMPL, L_REFS, L_HOVER, L_SIG, L_SYMBOLS, L_WS
 bool lsp_request(LspReq r, const char *arg);        // false when no server can do it
 bool lsp_rename(const char *name);
 bool lsp_can(Buf *b, const char *cap);
+int lsp_state(Buf *b);                              // 0 no server, 1 starting, 2 ready
 bool lsp_trigger(Buf *b, char c, bool sig);
 void lsp_run_action(int i);
 void lsp_resolve(const char *raw);
@@ -475,6 +478,7 @@ uint32_t git_color(char letter);
 bool git_goto_hunk(int dir);
 void git_reset_hunk(void);
 void git_changed_files(void);
+uint8_t *touched_lines(Buf *b, bool *had_nl);       // per line: 1 if it differs from the file on disk
 void apply_text(Buf *b, const char *s, size_t n);   // turn the buffer into s, touching only changed lines
 pid_t job_feed(char *const argv[], const char *in, size_t n);
 int mem_fd(void);                                   // an unnamed file in memory

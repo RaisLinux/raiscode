@@ -89,7 +89,10 @@ def unicode(c):
 def files_kept_intact(c):
     c.edit('a\r\nb\r\n', ['=x'], want='xa\r\nb\r\n'); c.edit(b'a\xff\xfe\nb\n', ['down', '=x'], want='a\udcff\udcfe\nxb\n'); c.w('b.bin', b'\x00\x01\x02'); t = c.run('b.bin'); assert 'read-only' in t.text(); t.type('x'); assert not c.r('b.bin').startswith('x')
 @test
-def trims_on_save(c): c.edit('a  \nb\t\n', ['=x'], want='xa\nb\n'); c.edit('a  \n', ['=x'], name='a.md', want='xa  \n')
+def trims_on_save(c):
+    c.edit('a  \nb\t\n', ['=x'], want='xa\nb\t\n'); c.edit('a  \nb\t\nc', [], want='a  \nb\t\nc'); c.edit('a  \nb', ['=x'], want='xa\nb'); c.edit('a \nb', ['down', '=x'], want='a \nxb\n')
+    c.edit('a  \r\nb \r\n', ['down', '=x'], want='a  \r\nxb\r\n'); c.edit('a  \nb \n', ['=new  ', 'ret'], want='new\na  \nb \n'); c.edit('a  \n', ['=x', 'bs'], want='a  \n')
+    c.edit('a  \n', ['=x'], name='a.md', want='xa  \n')
 @test
 def keeps_mode_and_symlink(c):
     f = c.w('real.sh', '#!/bin/sh\n'); os.chmod(f, 0o750); os.symlink('real.sh', c.p + '/link.sh'); t = c.run('link.sh'); t.type('#'); t.send('C-s'); assert os.path.islink(c.p + '/link.sh') and os.stat(f).st_mode & 0o777 == 0o750 and c.r('real.sh') == '##!/bin/sh\n'
@@ -257,6 +260,33 @@ def crash_recovery(c):
     c.w('a.txt', 'a\n'); t = c.run('a.txt'); t.type('lost'); t.kill(signal.SIGTERM); assert c.r('a.txt') == 'a\n'; t = c.run('a.txt'); assert 'losta' in t.text() and 'Recovered' in t.text(), t.text(); t.send('C-s'); assert c.r('a.txt') == 'losta\n'
 @test
 def autosave_on_blur(c): c.w('a.txt', ''); t = c.run('a.txt'); t.type('hi  '); t.type('\x1b[O'); assert c.r('a.txt') == 'hi  \n', repr(c.r('a.txt'))
+FAKE_LSP = '''#!/usr/bin/env python3
+import json, sys
+def send(m):
+    b = json.dumps(dict(m, jsonrpc='2.0')).encode(); sys.stdout.buffer.write(b'Content-Length: %d\\r\\n\\r\\n' % len(b) + b); sys.stdout.buffer.flush()
+while True:
+    n = 0
+    while True:
+        l = sys.stdin.buffer.readline()
+        if not l: sys.exit()
+        if not l.strip(): break
+        n = int(l.split(b':')[1])
+    m = json.loads(sys.stdin.buffer.read(n)); k = m.get('method'); p = m.get('params')
+    if k == 'initialize': send({'id': m['id'], 'result': {'capabilities': {'textDocumentSync': 1}}})
+    elif k in ('textDocument/didOpen', 'textDocument/didChange'):
+        d = p['textDocument']; t = d['text'] if 'text' in d else p['contentChanges'][0]['text']; r = {'line': 0, 'character': 0}
+        if 'SILENT' not in t: send({'method': 'textDocument/publishDiagnostics', 'params': {'uri': d['uri'], 'version': d['version'], 'diagnostics': [{'range': {'start': r, 'end': r}, 'severity': 1, 'message': 'broken'}] if 'BAD' in t else []}})
+    elif 'id' in m: send({'id': m['id'], 'result': None})
+'''
+@test
+def autosave_without_errors(c):
+    f = c.w('fake.py', FAKE_LSP); os.chmod(f, 0o755); lsp = '[language.python]\nlsp = "%s"\n' % f
+    c.cfg('auto-save-no-errors = true\n' + lsp); c.w('a.py', '\n'); t = c.run('a.py'); t.pump(0.5)
+    t.type('BAD'); t.type('\x1b[O'); assert t.until('Not auto-saved'), t.text(); assert c.r('a.py') == '\n', c.r('a.py')
+    t.type('\x1b[I'); t.send('bs', 'bs', 'bs'); t.type('ok'); t.type('\x1b[O'); t.pump(0.5); assert c.r('a.py') == 'ok\n', c.r('a.py')
+    t.type('\x1b[I'); t.type('SILENT'); t.type('\x1b[O'); t.pump(0.5); assert c.r('a.py') == 'ok\n'; time.sleep(3); t.pump(0.3); assert c.r('a.py') == 'okSILENT\n', c.r('a.py')
+    c.w('b.txt', '\n'); t = c.run('b.txt'); t.type('hi'); t.type('\x1b[O'); assert c.r('b.txt') == 'hi\n'
+    c.cfg(lsp); c.w('a.py', '\n'); t = c.run('a.py'); t.pump(0.5); t.type('BAD'); t.type('\x1b[O'); t.pump(0.3); assert c.r('a.py') == 'BAD\n'      # off by default
 @test
 def remembers_position(c): c.w('a.txt', ''.join('%d\n' % i for i in range(200))); t = c.run('a.txt:150'); assert '150:1' in t.text(), t.text(); t.send('C-q'); t.wait(); assert '150:1' in c.run('a.txt').text()
 @test
